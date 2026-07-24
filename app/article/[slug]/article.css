@@ -1,0 +1,136 @@
+/* ============================================
+   ARTICLE DETAIL PAGE — SCOPED STYLES
+   ============================================ */
+
+/* ── Sidebar card base ── */
+.sidebar-card {
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+}
+
+.sidebar-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.sidebar-card__info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  transition: background-color 0.2s;
+  background: transparent;
+  border: none;
+}
+
+.sidebar-card__info:hover {
+  background: var(--color-bg-secondary);
+}
+
+/* ── Article content ── */
+.article-body p {
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--color-text-primary);
+  margin-bottom: 1.25em;
+}
+
+.article-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* ── Breadcrumb ── */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.breadcrumb a {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+  color: var(--color-text-primary);
+}
+
+.breadcrumb__separator {
+  font-size: 10px;
+  opacity: 0.5;
+}
+
+/* ── Byline ── */
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  flex-wrap: wrap;
+}
+
+.byline__author {
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.byline__separator {
+  opacity: 0.4;
+}
+
+/* ── Article action bar ── */
+.article-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.article-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-family: inherit;
+  transition: all 0.2s;
+}
+
+.article-actions button:hover {
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+}
+
+/* ── Image caption ── */
+.image-caption {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  margin-top: 8px;
+}
+
+.image-caption .credit {
+  font-style: italic;
+}

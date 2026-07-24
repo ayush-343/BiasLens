@@ -1,36 +1,184 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🔍 BiasLens
 
-## Getting Started
+> **Balanced news coverage, powered by AI.**  
+> BiasLens is an open-source, production-ready news aggregation and media analysis platform. It automatically ingests news articles from diverse global publishers, performs multi-dimensional AI bias and framing analysis, computes vector embeddings for similarity matching, and displays reader-friendly insights.
 
-First, run the development server:
+---
+
+## ✨ Features
+
+- **🤖 Multi-Dimensional AI Bias Analysis**:
+  - **Left / Center / Right Bias Distribution**: AI-calculated percentage split of political framing.
+  - **Sentiment Scoring**: Quantitative sentiment index (`-1.0` to `+1.0`) with qualitative sentiment labels (`positive`, `neutral`, `negative`).
+  - **Loaded Language Detection**: Identifies emotionally charged or partisan terminology within the text.
+  - **Framing & Stance Summary**: Detailed breakdowns explaining *how* stories are framed across different political stances.
+
+- **🌐 Automated News Scraping Pipeline**:
+  - Integrated scraping engine using **Oxylabs Web Scraping API (WSA)** and **Cheerio** for custom HTML extraction.
+  - Flexible publisher parser strategies for RSS feeds, custom HTML selectors, and structured metadata.
+
+- **⚡ Vector Similarity & Contextual Related Stories**:
+  - Uses **Supabase `pgvector`** with 1536-dimensional vector embeddings (`text-embedding-3-small`).
+  - Enables sub-second cosine distance RPC matching to surface related coverage across different news outlets.
+
+- **🎨 Modern Design System**:
+  - Built with **Next.js 16 (App Router)**, **React 19**, and **Tailwind CSS v4**.
+  - Sleek utility navigation, responsive media cards, interactive bias spectrum meters, and high-contrast typography.
+
+- **🔒 Enterprise Auth & Secure Administration**:
+  - **Clerk Authentication** integration for user sessions and bookmarks.
+  - Admin-secret protected API endpoints (`/api/scrape`, `/api/analyze`) for automated cron triggers and workflow management.
+
+---
+
+## 🛠️ Tech Stack
+
+| Domain | Technology |
+| :--- | :--- |
+| **Framework** | [Next.js 16 (App Router)](https://nextjs.org/) |
+| **UI Library** | [React 19](https://react.dev/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) |
+| **Database & Vector** | [Supabase PostgreSQL](https://supabase.com/) + [`pgvector`](https://github.com/pgvector/pgvector) |
+| **AI Framework** | [Vercel AI SDK](https://sdk.vercel.ai/) (`@ai-sdk/google`, `@ai-sdk/openai`, `ai`) |
+| **Scraping** | [Oxylabs WSA](https://oxylabs.io/) + [Cheerio](https://cheerio.js.org/) |
+| **Auth** | [Clerk Auth](https://clerk.com/) |
+
+---
+
+## 🏗️ Architecture & Data Flow
+
+```text
+ ┌────────────────┐      ┌─────────────────┐      ┌──────────────────────┐
+ │  News Sources  │ ───> │ Oxylabs / HTML  │ ───> │  Supabase Postgres   │
+ │ (Global News)  │      │ Scraping Engine │      │   (raw_text, title)  │
+ └────────────────┘      └─────────────────┘      └──────────────────────┘
+                                                             │
+                                                             ▼
+ ┌────────────────┐      ┌─────────────────┐      ┌──────────────────────┐
+ │  Next.js App   │ <─── │   pgvector RPC  │ <─── │ Vercel AI SDK & LLM  │
+ │ (BiasLens UI)  │      │ Match Similarity│      │ (Framing + Embedding)│
+ └────────────────┘      └─────────────────┘      └──────────────────────┘
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- **Node.js** v18.0.0 or later
+- **npm**, **pnpm**, or **bun** package manager
+- A **Supabase** project instance with the `vector` extension enabled
+- API keys for **Google Gemini** or **OpenAI** (for LLM analysis & vector embeddings)
+
+---
+
+### Installation
+
+1. **Clone the repository**:
+   ```bash
+   git clone https://github.com/ayush-343/BiasLens.git
+   cd BiasLens/my-app
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Set up Environment Variables**:
+   Copy `.env.example` (or create `.env.local`):
+   ```bash
+   cp .env.example .env.local
+   ```
+
+4. **Configure your keys in `.env.local`**:
+   ```env
+   # Clerk Authentication
+   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+   CLERK_SECRET_KEY=sk_test_...
+
+   # Supabase Database
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+
+   # Oxylabs Scraping API (Optional for local testing)
+   OXY_WSA_USERNAME=your_username
+   OXY_WSA_PASSWORD=your_password
+
+   # Admin Secret for Pipeline Endpoints
+   BIASLENS_ADMIN_SECRET=your_admin_secret_token
+
+   # AI LLM Provider Keys
+   GEMINI_API_KEY=your_gemini_api_key
+   OPENAI_API_KEY=your_openai_api_key
+   ```
+
+---
+
+### Database Setup
+
+1. **Execute Schema SQL**:
+   Run the statements in `supabase/schema.sql` inside your Supabase SQL Editor. This initializes the `sources`, `articles`, `article_analyses`, `logs`, `oxylabs_schedules`, `bookmarks`, and `newsletter_subscribers` tables.
+
+2. **Enable Vector Extension & RPC**:
+   Ensure `pgvector` is enabled and run vector similarity functions:
+   ```sql
+   CREATE EXTENSION IF NOT EXISTS vector;
+   ```
+   Apply the vector matching function defined in `supabase/migrations/20260721000000_init.sql`.
+
+---
+
+### Running Locally
+
+Start the Next.js development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📡 API Reference & Automation
 
-## Learn More
+BiasLens provides protected REST endpoints to manage scraping and AI analysis tasks:
 
-To learn more about Next.js, take a look at the following resources:
+### 1. Manual Scrape Trigger
+```bash
+curl -X POST http://localhost:3000/api/scrape \
+  -H "Content-Type: application/json" \
+  -H "x-biaslens-admin-secret: YOUR_ADMIN_SECRET" \
+  -d '{
+    "limit": 5
+  }'
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 2. Trigger AI Analysis Pipeline
+```bash
+curl -X POST http://localhost:3000/api/analyze \
+  -H "Content-Type: application/json" \
+  -H "x-biaslens-admin-secret: YOUR_ADMIN_SECRET" \
+  -d '{
+    "limit": 10
+  }'
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🧪 Development Commands
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `npm run dev` — Starts the local Next.js development server.
+- `npm run build` — Builds the application for production deployment.
+- `npm run typecheck` — Validates TypeScript types across the project.
+- `npm run lint` — Runs ESLint for code formatting and quality checks.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
